@@ -30,7 +30,7 @@ def translate_sentence(sentence: str, model, tokenizer, device):
 def main():
     # --- CONFIGURATION ---
     # Make sure this path points to your final checkpoint directory
-    model_path = "./t5-small-finetuned-en-to-kn/checkpoint-253287"
+    model_path = "./t5-small-finetuned-en-to-kn-small/checkpoint-12500"
     
     # --- LOAD MODEL AND TOKENIZER ---
     print(f"Loading model from: {model_path}")

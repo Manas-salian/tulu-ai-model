@@ -1,4 +1,6 @@
 /t5-small-finetuned-en-to-kn
+/t5-small-finetuned-en-to-kn-improved
+/t5-small-finetuned-en-to-kn-optimized
 .venv
 t5-small-finetuned-en-to-kn
 __pycache__

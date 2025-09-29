@@ -2,7 +2,7 @@
 
 import torch
 from datasets import load_dataset
-from run_evaluate import load
+from evaluate import load
 from transformers import (
     AutoTokenizer,
     AutoModelForSeq2SeqLM,

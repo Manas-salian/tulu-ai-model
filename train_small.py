@@ -2,7 +2,7 @@
 
 import torch
 from datasets import load_dataset
-from run_evaluate import load
+from evaluate import load
 from transformers import (
     AutoTokenizer,
     AutoModelForSeq2SeqLM,
@@ -25,8 +25,8 @@ def main():
     # Shuffle the dataset and select a smaller portion
     # 200,000 for training, 2,000 for validation. You can adjust these numbers.
     shuffled_dataset = raw_datasets.shuffle(seed=42)
-    train_subset = shuffled_dataset.select(range(200000))
-    validation_subset = shuffled_dataset.select(range(200000, 202000))
+    train_subset = shuffled_dataset.select(range(50000))
+    validation_subset = shuffled_dataset.select(range(50000, 50500))
     print(f"Using a subset of {len(train_subset)} for training and {len(validation_subset)} for validation.")
 
 
@@ -53,30 +53,26 @@ def main():
     max_input_length = 128
     max_target_length = 128
 
-    
 
-    tokenized_datasets = raw_datasets.map(preprocess_function, batched=True)
-    
-    # Split the dataset (since it only has a train split)
-    split_datasets = tokenized_datasets["train"].train_test_split(train_size=0.99, test_size=0.01, seed=42)
-    split_datasets["validation"] = split_datasets.pop("test")
-    
     # 4. TRAINING ARGUMENTS
     batch_size = 16 # Adjust this based on your GPU's VRAM
     model_name = model_checkpoint.split("/")[-1]
     
     args = Seq2SeqTrainingArguments(
-        f"{model_name}-finetuned-en-to-kn-small", # New output directory name
-        eval_strategy="epoch",
+        f"{model_name}-finetuned-en-to-kn-small",
+        eval_strategy="no",              # <-- CHANGE THIS to "no"
+        max_steps=12500,                 # Keep your desired total steps
+        logging_steps=1000,              # Keep logging to see progress
+        save_steps=2500,               # <-- IMPORTANT: Keep saving checkpoints
         learning_rate=2e-5,
-        per_device_train_batch_size=16,
-        per_device_eval_batch_size=16,
+        per_device_train_batch_size=4,
+        per_device_eval_batch_size=4,    # This is no longer used but can be left
         weight_decay=0.01,
-        save_total_limit=3,
-        num_train_epochs=3,  # Train for 3 epochs on the small dataset
+        save_total_limit=5,              # Increased limit to save all checkpoints
         predict_with_generate=True,
         fp16=True,
-        push_to_hub=False, # Set to False for this quick experiment
+        push_to_hub=False,
+    # eval_steps is no longer needed since eval_strategy is "no"
     )
     
     data_collator = DataCollatorForSeq2Seq(tokenizer, model=model)
@@ -123,6 +119,9 @@ def main():
     # Optionally, push to hub after training is complete
     # trainer.push_to_hub()
     print("Training finished!")
+
+    print("Resuming training from the last checkpoint...")
+    trainer.train(resume_from_checkpoint=True)
 
 if __name__ == "__main__":
     main()
